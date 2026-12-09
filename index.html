@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kiosk Faso</title>
+<meta name="description" content="Petites annonces au Burkina Faso : achetez et vendez près de chez vous, contactez le vendeur sur WhatsApp.">
+<meta name="theme-color" content="#0D6B38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F3F6F0; --surface:#FFFFFF; --fg:#14211A; --muted:#566659; --line:#DAE2D6;
+  --accent:#0D6B38; --accent-fg:#FFFFFF; --tint:#E3EFE6;
+  --sun:#F2B705; --sun-fg:#2B2200; --danger:#B3261E;
+  --ts:42%; --tl:88%; --tfl:26%;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --text:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1511; --surface:#17211B; --fg:#E8EFE9; --muted:#95A79A; --line:#27352C;
+    --accent:#3DBE72; --accent-fg:#052212; --tint:#1A2B20; --danger:#F2867F;
+    --ts:22%; --tl:21%; --tfl:80%;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--text);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.top{position:sticky;top:0;z-index:20;background:var(--bg)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 10px}
+.brand{display:flex;align-items:center;gap:9px;font:800 1.45rem/1 var(--display);letter-spacing:-.02em}
+.star{width:20px;height:20px;background:var(--sun);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);flex:none}
+.bar-actions{display:flex;gap:8px}
+.search{display:flex;gap:8px;padding-bottom:12px}
+.search input,.search select{height:44px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0 12px;min-width:0}
+.search input{flex:1}
+.search select{flex:0 0 auto;max-width:42%}
+.awning{height:10px;background:repeating-linear-gradient(90deg,var(--accent) 0 22px,var(--surface) 22px 44px);border-bottom:1px solid var(--line)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:transparent}
+.btn.small{min-height:36px;padding:0 12px;font-size:.9rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.meta-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-block:10px 12px;color:var(--muted);font-size:.9rem}
+.note{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--tint);font-size:.9rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;position:relative}
+.card:hover{border-color:var(--accent)}
+.photo,.tile{width:100%;aspect-ratio:4/3;display:block}
+.photo{object-fit:cover;background:var(--tint)}
+.tile{display:grid;place-items:center;text-align:center;padding:8px;background:hsl(var(--h) var(--ts) var(--tl));color:hsl(var(--h) 45% var(--tfl));font:800 1.1rem/1.1 var(--display)}
+.badge{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:6px;font-size:.72rem;font-weight:700;background:var(--sun);color:var(--sun-fg)}
+.card-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.card h3{margin:0;font:600 .95rem/1.3 var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.price{font:800 1.05rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:.8rem}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.empty strong{display:block;color:var(--fg);font:800 1.2rem/1.2 var(--display);margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+.plans{margin-top:40px;padding-bottom:48px}
+.plans h2{font:800 1.4rem/1.2 var(--display);margin:0 0 4px}
+.plans p{margin:0 0 16px;color:var(--muted)}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.plan b{display:block;font:800 1.05rem/1.2 var(--display)}
+.plan .amount{font:800 1.5rem/1.3 var(--display);margin:6px 0}
+.plan .amount small{font:500 .85rem var(--text);color:var(--muted)}
+.plan ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.fine{margin-top:12px;font-size:.85rem;color:var(--muted)}
+
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(6,12,8,.55);display:flex;align-items:flex-end;justify-content:center}
+.overlay[hidden]{display:none}
+.panel{width:100%;max-width:560px;max-height:94%;overflow-y:auto;background:var(--surface);border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (min-width:640px){.overlay{align-items:center}.panel{border-radius:18px;padding-inline:22px}}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.panel-head h2{margin:0;font:800 1.3rem/1.25 var(--display);overflow-wrap:anywhere;min-width:0}
+.x{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.2rem;line-height:1}
+.big-photo{width:100%;aspect-ratio:4/3;max-height:320px;object-fit:cover;border-radius:12px;display:block;margin-bottom:12px;background:var(--tint)}
+.big-tile{border-radius:12px;margin-bottom:12px;font-size:1.6rem;aspect-ratio:4/3;max-height:240px}
+.detail-price{font:800 1.6rem/1.2 var(--display);margin:0 0 4px}
+.desc{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.phone{font-variant-numeric:tabular-nums;font-weight:700}
+.sep{height:1px;background:var(--line);margin:18px 0}
+form{display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.9rem}
+label small{font-weight:400;color:var(--muted)}
+.field{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;width:100%;min-width:0}
+textarea.field{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+.preview{display:none;width:100%;max-height:200px;object-fit:cover;border-radius:10px}
+.preview.on{display:block}
+.err{color:var(--danger);font-size:.88rem;min-height:1.2em;margin:0}
+.ok{color:var(--accent);font-weight:700;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><span class="star" aria-hidden="true"></span><span>Kiosk Faso</span></div>
+      <div class="bar-actions">
+        <button class="btn" id="accBtn" type="button">Connexion</button>
+        <button class="btn primary" id="sellBtn" type="button">Vendre</button>
+      </div>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Rechercher une annonce" aria-label="Rechercher une annonce" autocomplete="off">
+      <select id="cityFilter" aria-label="Ville"></select>
+    </div>
+  </div>
+  <div class="awning" aria-hidden="true"></div>
+</header>
+
+<main class="wrap">
+  <div class="chips" id="chips" role="group" aria-label="Catégories"></div>
+  <div class="meta-row"><span id="count">Chargement des annonces…</span><span>Prix en FCFA</span></div>
+  <p class="note" id="note" hidden></p>
+  <section class="grid" id="grid" aria-live="polite"></section>
+
+  <section class="plans" aria-labelledby="plansTitle">
+    <h2 id="plansTitle">Vendez plus vite</h2>
+    <p>Tarifs prévus pour les vendeurs réguliers.</p>
+    <div class="plan-grid">
+      <div class="plan"><b>À la une</b><div class="amount">1 000 FCFA <small>/ 7 jours</small></div><ul><li>Votre annonce reste en tête de liste</li><li>Badge « À la une » visible</li></ul></div>
+      <div class="plan"><b>Boutique Pro</b><div class="amount">5 000 FCFA <small>/ mois</small></div><ul><li>Annonces illimitées</li><li>Page de boutique à votre nom</li><li>Statistiques de visites</li></ul></div>
+    </div>
+    <p class="fine">Paiement par Orange Money et Moov Money : bientôt disponible. Pour l'instant, la publication est gratuite.</p>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+"use strict";
+var SB_URL="https://mkbivsiskzssohfolnqw.supabase.co";
+var SB_KEY="sb_publishable_yV4GU3_EwM1LAytBQZocZw_bgAI-1S0";
+var PHOTO_PREFIX=SB_URL+"/storage/v1/object/public/ad-photos/";
+var CATS=[
+  {id:"tech",label:"Téléphones",h:210},{id:"mode",label:"Mode",h:330},{id:"maison",label:"Maison",h:35},
+  {id:"auto",label:"Motos et autos",h:5},{id:"food",label:"Nourriture",h:95},{id:"services",label:"Services",h:265},{id:"autre",label:"Autre",h:160}
+];
+var CITIES=["Ouagadougou","Bobo-Dioulasso","Koudougou","Banfora","Ouahigouya","Autre ville"];
+var state={ads:[],q:"",cat:"",city:"",mine:false,loaded:false,err:"",user:null,openId:null,pendingSell:false};
+var sb=null;
+var $=function(id){return document.getElementById(id)};
+
+function h(tag,props){
+  var el=document.createElement(tag),k,v,i,kids=Array.prototype.slice.call(arguments,2);
+  props=props||{};
+  for(k in props){v=props[k];
+    if(k==="class")el.className=v;
+    else if(k==="text")el.textContent=v;
+    else if(k.slice(0,2)==="on")el.addEventListener(k.slice(2),v);
+    else if(v===true)el.setAttribute(k,"");
+    else if(v!==false&&v!=null)el.setAttribute(k,v);
+  }
+  kids=[].concat.apply([],kids);
+  for(i=0;i<kids.length;i++){var c=kids[i];if(c==null||c===false)continue;el.append(c.nodeType?c:document.createTextNode(String(c)));}
+  return el;
+}
+function cat(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return CATS[CATS.length-1];}
+function money(n){return n>0?new Intl.NumberFormat("fr-FR").format(n)+" FCFA":"Prix à discuter";}
+function phoneShow(p){return String(p).replace(/(\d{2})(?=\d)/g,"$1 ");}
+function normPhone(s){var d=String(s).replace(/\D/g,"");if(d.indexOf("00226")===0)d=d.slice(5);else if(d.length===11&&d.indexOf("226")===0)d=d.slice(3);return d.length===8?d:"";}
+function ago(iso){
+  var ts=Date.parse(iso),s=(Date.now()-ts)/1000;if(!(s>=0)||s<90)return "à l'instant";
+  var m=s/60;if(m<60)return "il y a "+Math.round(m)+" min";
+  var hr=m/60;if(hr<24)return "il y a "+Math.round(hr)+" h";
+  var d=hr/24;if(d<30)return "il y a "+Math.round(d)+" j";
+  return new Date(ts).toLocaleDateString("fr-FR");
+}
+function isBoosted(a){return !!a.boosted&&(!a.boosted_until||Date.parse(a.boosted_until)>Date.now());}
+function safePhoto(u){return typeof u==="string"&&u.indexOf(PHOTO_PREFIX)===0?u:"";}
+var toastTimer;
+function toast(msg){var t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},3500);}
+
+/* Données */
+function loadAds(){
+  if(!sb)return Promise.resolve();
+  return sb.from("ads")
+    .select("id,user_id,title,price,category,city,description,phone,photo_url,boosted,boosted_until,created_at")
+    .order("created_at",{ascending:false}).limit(300)
+    .then(function(r){
+      if(r.error)throw r.error;
+      state.ads=r.data||[];state.loaded=true;state.err="";render();
+    })
+    .catch(function(){state.loaded=true;state.err="Impossible de charger les annonces. Vérifiez votre connexion internet.";render();});
+}
+function visibleAds(){
+  var q=state.q.trim().toLowerCase();
+  return state.ads.filter(function(a){
+    if(state.mine&&(!state.user||a.user_id!==state.user.id))return false;
+    if(state.cat&&a.category!==state.cat)return false;
+    if(state.city&&a.city!==state.city)return false;
+    if(q&&((a.title||"")+" "+(a.description||"")).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }).sort(function(a,b){return (isBoosted(b)?1:0)-(isBoosted(a)?1:0)||Date.parse(b.created_at)-Date.parse(a.created_at);});
+}
+
+/* Affichage */
+function mediaFor(a,big){
+  var p=safePhoto(a.photo_url);
+  if(p)return h("img",{class:big?"big-photo":"photo",src:p,alt:a.title||"",loading:"lazy"});
+  var c=cat(a.category);
+  return h("div",{class:"tile"+(big?" big-tile":""),style:"--h:"+c.h},c.label);
+}
+function renderChips(){
+  var box=$("chips");box.replaceChildren();
+  var all=[{id:"",label:"Tout"}].concat(CATS);
+  all.forEach(function(c){
+    box.append(h("button",{class:"chip",type:"button","aria-pressed":String(!state.mine&&state.cat===c.id),onclick:function(){state.cat=c.id;state.mine=false;render();}},c.label));
+  });
+  if(state.user)box.prepend(h("button",{class:"chip",type:"button","aria-pressed":String(state.mine),onclick:function(){state.mine=!state.mine;if(state.mine)state.cat="";render();}},"Mes annonces"));
+}
+function render(){
+  renderChips();
+  $("accBtn").textContent=state.user?"Mon compte":"Connexion";
+  var list=visibleAds(),grid=$("grid");
+  grid.replaceChildren();
+  var noteEl=$("note");noteEl.hidden=!state.err;noteEl.textContent=state.err;
+  if(!state.loaded){$("count").textContent="Chargement des annonces…";return;}
+  $("count").textContent=list.length+(list.length>1?" annonces":" annonce")+(state.city?" · "+state.city:"");
+  if(!list.length){
+    var none=!state.ads.length;
+    grid.append(h("div",{class:"empty"},
+      h("strong",{text:none?"Aucune annonce pour l'instant":"Aucun résultat"}),
+      none?"Soyez le premier à publier : téléphone, vêtements, moto, repas, service.":"Essayez un autre mot ou une autre catégorie.",
+      none?h("div",null,h("button",{class:"btn primary",type:"button",onclick:startSell},"Publier une annonce")):null));
+  }
+  list.forEach(function(a){
+    var open=function(){openDetail(a.id)};
+    grid.append(h("div",{class:"card",role:"button",tabindex:"0",onclick:open,onkeydown:function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}}},
+      mediaFor(a,false),
+      isBoosted(a)?h("span",{class:"badge"},"À la une"):null,
+      h("div",{class:"card-body"},
+        h("div",{class:"price"},money(a.price)),
+        h("h3",null,a.title||""),
+        h("div",{class:"sub"},(a.city||"")+" · "+ago(a.created_at)))));
+  });
+}
+
+/* Feuilles */
+var lastFocus=null;
+function openSheet(nodes){
+  var p=$("panel");p.replaceChildren.apply(p,nodes);
+  $("overlay").hidden=false;document.body.style.overflow="hidden";
+  var f=p.querySelector(".x");if(f)f.focus();
+}
+function closeSheet(){
+  $("overlay").hidden=true;document.body.style.overflow="";state.openId=null;
+  if(lastFocus&&lastFocus.focus){try{lastFocus.focus()}catch(e){}}
+}
+function head(title){return h("div",{class:"panel-head"},h("h2",null,title),h("button",{class:"x",type:"button","aria-label":"Fermer",onclick:closeSheet},"×"));}
+
+function openDetail(id){
+  var a=state.ads.filter(function(x){return x.id===id})[0];if(!a)return;
+  state.openId=id;lastFocus=document.activeElement;
+  var mine=state.user&&a.user_id===state.user.id,c=cat(a.category);
+  var nodes=[head(a.title||""),mediaFor(a,true),
+    h("p",{class:"detail-price"},money(a.price)),
+    h("div",{class:"sub"},c.label+" · "+(a.city||"")+" · "+ago(a.created_at)+(isBoosted(a)?" · À la une":"")),
+    a.description?h("p",{class:"desc"},a.description):null];
+  if(a.phone){
+    var wa="https://wa.me/226"+a.phone+"?text="+encodeURIComponent("Bonjour, je suis intéressé(e) par votre annonce « "+(a.title||"")+" » sur Kiosk Faso.");
+    nodes.push(h("div",{class:"sep"}),h("div",null,"Contact vendeur : ",h("span",{class:"phone"},phoneShow(a.phone))));
+    nodes.push(h("div",{class:"actions"},
+      h("a",{class:"btn primary",href:wa,target:"_blank",rel:"noopener noreferrer"},"Écrire sur WhatsApp"),
+      h("button",{class:"btn",type:"button",onclick:function(){
+        try{navigator.clipboard.writeText(a.phone).then(function(){toast("Numéro copié")},function(){toast("Copie impossible. Notez le numéro affiché.")});}catch(e){toast("Copie impossible. Notez le numéro affiché.");}
+      }},"Copier le numéro")));
+  }
+  if(mine){
+    var del=h("button",{class:"btn danger small",type:"button"},"Supprimer l'annonce");
+    del.addEventListener("click",function(){
+      del.replaceWith(h("span",{class:"actions",style:"margin:0"},
+        h("button",{class:"btn danger small",type:"button",onclick:function(){removeAd(a);}},"Confirmer la suppression"),
+        h("button",{class:"btn small",type:"button",onclick:function(){openDetail(a.id)}},"Annuler")));
+    });
+    nodes.push(h("div",{class:"sep"}),h("div",{class:"actions",style:"margin:0"},del));
+  }
+  openSheet(nodes);
+}
+function removeAd(a){
+  sb.from("ads").delete().eq("id",a.id).then(function(r){
+    if(r.error)throw r.error;
+    var u=safePhoto(a.photo_url);
+    if(u){sb.storage.from("ad-photos").remove([u.slice(PHOTO_PREFIX.length)]).then(function(){},function(){});}
+    closeSheet();toast("Annonce supprimée");loadAds();
+  }).catch(function(){toast("La suppression a échoué. Réessayez dans un instant.");});
+}
+
+/* Photos */
+function resizePhoto(file){
+  return new Promise(function(res,rej){
+    var img=new Image(),url=URL.createObjectURL(file);
+    img.onload=function(){
+      var m=1000,s=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*s));cv.height=Math.max(1,Math.round(img.height*s));
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+      cv.toBlob(function(b){b?res(b):rej(new Error("blob"))},"image/jpeg",0.78);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("image"));};
+    img.src=url;
+  });
+}
+
+/* Publication */
+function startSell(){
+  if(!sb){toast("Le site n'a pas pu se connecter. Rechargez la page.");return;}
+  if(!state.user){state.pendingSell=true;openAuth("signup","Créez un compte gratuit pour publier votre annonce.");return;}
+  openPost();
+}
+function openPost(){
+  lastFocus=document.activeElement;state.openId=null;
+  var photo=null,previewUrl="";
+  var title=h("input",{class:"field",id:"f-title",maxlength:"80",required:true,placeholder:"Ex. Tecno Spark 10, 128 Go"});
+  var price=h("input",{class:"field",id:"f-price",type:"number",inputmode:"numeric",min:"0",step:"500",placeholder:"Ex. 85000"});
+  var category=h("select",{class:"field",id:"f-cat"},CATS.map(function(c){return h("option",{value:c.id},c.label)}));
+  var city=h("select",{class:"field",id:"f-city"},CITIES.map(function(c){return h("option",{value:c},c)}));
+  var desc=h("textarea",{class:"field",id:"f-desc",maxlength:"800",placeholder:"État, taille, quartier, conditions de remise…"});
+  var phone=h("input",{class:"field",id:"f-phone",type:"tel",inputmode:"tel",autocomplete:"tel",required:true,placeholder:"70 12 34 56"});
+  var file=h("input",{class:"field",id:"f-photo",type:"file",accept:"image/*",style:"height:auto;padding:9px 12px"});
+  var preview=h("img",{class:"preview",alt:"Aperçu de la photo"});
+  var err=h("p",{class:"err",role:"alert"});
+  var submit=h("button",{class:"btn primary",type:"submit"},"Publier l'annonce");
+  file.addEventListener("change",function(){
+    var f=file.files&&file.files[0];
+    if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl="";}
+    if(!f){photo=null;preview.classList.remove("on");return;}
+    resizePhoto(f).then(function(b){photo=b;previewUrl=URL.createObjectURL(b);preview.src=previewUrl;preview.classList.add("on");err.textContent="";},
+      function(){photo=null;preview.classList.remove("on");err.textContent="Cette photo n'a pas pu être lue. Essayez une autre image.";});
+  });
+  var form=h("form",{novalidate:true},
+    h("label",{for:"f-title"},"Titre",title),
+    h("div",{class:"two"},h("label",{for:"f-price"},"Prix (FCFA)",price),h("label",{for:"f-cat"},"Catégorie",category)),
+    h("div",{class:"two"},h("label",{for:"f-city"},"Ville",city),h("label",{for:"f-phone"},"Numéro WhatsApp",phone)),
+    h("label",{for:"f-desc"},"Description ",h("small",null,"(facultatif)"),desc),
+    h("label",{for:"f-photo"},"Photo ",h("small",null,"(facultatif)"),file),preview,err,submit);
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var t=title.value.trim(),ph=normPhone(phone.value);
+    if(t.length<3){err.textContent="Donnez un titre d'au moins 3 lettres.";title.focus();return;}
+    if(!ph){err.textContent="Entrez un numéro burkinabè à 8 chiffres, par exemple 70 12 34 56.";phone.focus();return;}
+    submit.disabled=true;err.textContent="";submit.textContent="Publication…";
+    var row={title:t,price:Math.max(0,Math.round(Number(price.value)||0)),category:category.value,city:city.value,description:desc.value.trim(),phone:ph};
+    var up=Promise.resolve(null);
+    if(photo){
+      var path=state.user.id+"/"+Date.now().toString(36)+".jpg";
+      up=sb.storage.from("ad-photos").upload(path,photo,{contentType:"image/jpeg",cacheControl:"31536000"}).then(function(r){
+        if(r.error)throw r.error;
+        return sb.storage.from("ad-photos").getPublicUrl(path).data.publicUrl;
+      });
+    }
+    up.then(function(url){
+      if(url)row.photo_url=url;
+      return sb.from("ads").insert(row);
+    }).then(function(r){
+      if(r&&r.error)throw r.error;
+      if(previewUrl)URL.revokeObjectURL(previewUrl);
+      closeSheet();toast("Annonce publiée");loadAds();
+    }).catch(function(){
+      submit.disabled=false;submit.textContent="Publier l'annonce";
+      err.textContent="La publication a échoué. Vérifiez votre connexion et réessayez.";
+    });
+  });
+  openSheet([head("Publier une annonce"),form]);
+  title.focus();
+}
+
+/* Compte */
+function authMessage(e){
+  var m=String((e&&e.message)||"").toLowerCase();
+  if(m.indexOf("invalid login")>=0)return "E-mail ou mot de passe incorrect.";
+  if(m.indexOf("already registered")>=0||m.indexOf("already been registered")>=0)return "Un compte existe déjà avec cet e-mail. Connectez-vous.";
+  if(m.indexOf("at least")>=0&&m.indexOf("character")>=0)return "Le mot de passe doit avoir au moins 6 caractères.";
+  if(m.indexOf("not confirmed")>=0)return "Confirmez d'abord votre e-mail : ouvrez le lien reçu (regardez aussi les spams).";
+  if(m.indexOf("rate limit")>=0||m.indexOf("too many")>=0)return "Trop de tentatives. Réessayez dans quelques minutes.";
+  if(m.indexOf("valid email")>=0||m.indexOf("invalid format")>=0)return "Cette adresse e-mail n'est pas valide.";
+  return "Connexion impossible pour le moment. Réessayez dans un instant.";
+}
+function openAuth(mode,intro){
+  if(!sb){toast("Le site n'a pas pu se connecter. Rechargez la page.");return;}
+  lastFocus=document.activeElement;
+  var signup=mode==="signup";
+  var email=h("input",{class:"field",id:"a-email",type:"email",autocomplete:"email",inputmode:"email",required:true,placeholder:"vous@exemple.com"});
+  var pass=h("input",{class:"field",id:"a-pass",type:"password",autocomplete:signup?"new-password":"current-password",required:true,minlength:"6",placeholder:"6 caractères minimum"});
+  var msg=h("p",{class:"err",role:"alert"});
+  var go=h("button",{class:"btn primary",type:"submit"},signup?"Créer mon compte":"Me connecter");
+  var form=h("form",{novalidate:true},
+    intro?h("p",{class:"sub",style:"margin:0"},intro):null,
+    h("label",{for:"a-email"},"Adresse e-mail",email),
+    h("label",{for:"a-pass"},"Mot de passe",pass),msg,go,
+    h("div",{class:"sub"},signup?"Déjà un compte ? ":"Pas encore de compte ? ",
+      h("button",{class:"link",type:"button",onclick:function(){openAuth(signup?"signin":"signup",intro)}},signup?"Se connecter":"Créer un compte")));
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var em=email.value.trim(),pw=pass.value;
+    if(!em||pw.length<6){msg.className="err";msg.textContent="Entrez votre e-mail et un mot de passe de 6 caractères minimum.";return;}
+    go.disabled=true;msg.textContent="";
+    var p=signup?sb.auth.signUp({email:em,password:pw}):sb.auth.signInWithPassword({email:em,password:pw});
+    p.then(function(r){
+      if(r.error)throw r.error;
+      if(signup&&!r.data.session){
+        go.disabled=false;msg.className="ok";msg.textContent="Compte créé. Un e-mail de confirmation vous a été envoyé : ouvrez le lien, puis connectez-vous.";
+        return;
+      }
+      closeSheet();toast(signup?"Compte créé":"Connecté");
+    }).catch(function(err){go.disabled=false;msg.className="err";msg.textContent=authMessage(err);});
+  });
+  openSheet([head(signup?"Créer un compte":"Connexion"),form]);
+  email.focus();
+}
+function openAccount(){
+  lastFocus=document.activeElement;
+  openSheet([head("Mon compte"),
+    h("p",{style:"margin:0 0 12px;overflow-wrap:anywhere"},"Connecté : ",h("b",null,state.user.email||"")),
+    h("div",{class:"actions",style:"margin:0"},
+      h("button",{class:"btn",type:"button",onclick:function(){closeSheet();state.mine=true;state.cat="";render();}},"Mes annonces"),
+      h("button",{class:"btn danger",type:"button",onclick:function(){
+        sb.auth.signOut().then(function(){closeSheet();toast("Déconnecté");});
+      }},"Se déconnecter"))]);
+}
+function setSession(session){
+  state.user=session&&session.user?{id:session.user.id,email:session.user.email}:null;
+  if(!state.user)state.mine=false;
+  render();
+  if(state.user&&state.pendingSell){state.pendingSell=false;setTimeout(function(){closeSheet();openPost();},0);}
+}
+
+/* Démarrage */
+function init(){
+  var cf=$("cityFilter");
+  cf.append(h("option",{value:""},"Toutes les villes"));
+  CITIES.forEach(function(c){cf.append(h("option",{value:c},c))});
+  cf.addEventListener("change",function(){state.city=cf.value;render();});
+  $("q").addEventListener("input",function(e){state.q=e.target.value;render();});
+  $("sellBtn").addEventListener("click",startSell);
+  $("accBtn").addEventListener("click",function(){if(state.user)openAccount();else openAuth("signin");});
+  $("overlay").addEventListener("click",function(e){if(e.target===$("overlay"))closeSheet();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("overlay").hidden)closeSheet();});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)loadAds();});
+  render();
+  if(!window.supabase||!window.supabase.createClient){
+    state.loaded=true;state.err="Le site n'a pas pu démarrer. Vérifiez votre connexion internet et rechargez la page.";render();return;
+  }
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  sb.auth.onAuthStateChange(function(_e,session){setSession(session);});
+  sb.auth.getSession().then(function(r){setSession(r.data&&r.data.session);});
+  loadAds();
+}
+init();
+})();
+</script>
+</body>
+</html>
